@@ -2,7 +2,7 @@
 
 [발표 열기](https://arthong1.github.io/vibeppt/)
 
-슬라이드 마크업은 `index.html`, 디자인은 `styles/deck.css`에 있습니다. `src` 안의 `cover.js`, `galaxy.js`, `comparison.js`는 각 장의 시각화와 실습을 담당합니다. 키보드 이동, 전체 화면, 확대와 빨간 펜은 `presenter.js`에서 관리합니다.
+슬라이드 마크업은 `index.html`에 있습니다. `styles/deck.css`는 발표 화면과 기존 세 장의 디자인, `styles/workshop.css`는 4~10장의 실습 디자인을 담습니다. `src/workshop.js`에서 작업 범위, 스킬·도구·하네스, 예약 흐름, 가상 PowerShell, IDE와 CLI 비교, Antigravity, 명령어 실습을 수정할 수 있습니다. 키보드 이동, 전체 화면, 확대와 빨간 펜은 `src/presenter.js`가 담당합니다.
 
 ## 로컬 실행
 

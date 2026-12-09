@@ -1,3 +1,4 @@
+import "./workshop.js";
 import { TAU } from "./environment.js";
 import { renderCover, refreshCover } from "./cover.js";
 import { setGalaxyVisible } from "./galaxy.js";
@@ -56,6 +57,23 @@ document.addEventListener("fullscreenchange", () => {
   fit();
 });
 const pages = [...document.querySelectorAll(".deck-stage > section")];
+pages.forEach((page, index) => {
+  const footer = page.querySelector("footer");
+  footer.setAttribute(
+    "aria-label",
+    pages.length + "장 중 " + (index + 1) + "장",
+  );
+  footer.querySelector(".count").textContent = String(pages.length).padStart(
+    2,
+    "0",
+  );
+});
+function editingField(event) {
+  return (
+    event.isComposing ||
+    event.target.closest("input, textarea, select, [contenteditable=true]")
+  );
+}
 function pageIndex() {
   const n = Number(location.hash.slice(1));
   return Number.isInteger(n) && n >= 1 && n <= pages.length ? n - 1 : 0;
@@ -227,7 +245,7 @@ stage.addEventListener("pointerdown", (e) => {
     !zoomIndex ||
     penOn ||
     e.button !== 0 ||
-    e.target.closest("button,a,.galaxy-view")
+    e.target.closest("button,a,input,select,textarea,label,.galaxy-view")
   )
     return;
   e.preventDefault();
@@ -255,6 +273,7 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
     }
   });
 document.addEventListener("keydown", (e) => {
+  if (editingField(e)) return;
   const key = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && key === "z" && penOn) {
     e.preventDefault();
@@ -313,6 +332,7 @@ addEventListener("hashchange", () => {
 });
 syncPage();
 document.addEventListener("keydown", (e) => {
+  if (editingField(e)) return;
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
   const destinations = {
     ArrowRight: pageIndex() + 2,
