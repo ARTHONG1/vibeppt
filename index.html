@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI AGENT로 바이브코딩하기</title>
+    <link rel="stylesheet" href="./styles/deck.css" />
+  </head>
+  <body>
+    <main class="deck-viewport">
+      <div class="deck-stage">
+        <section class="slide active" aria-labelledby="cover-title">
+          <canvas
+            id="object"
+            width="1920"
+            height="1080"
+            aria-hidden="true"
+          ></canvas>
+          <div id="grain" aria-hidden="true"></div>
+          <!-- 제목을 교체하려면 다음 h1의 텍스트를 수정하세요. -->
+          <h1 id="cover-title">
+            <span class="title-line"
+              ><span class="agent">AI AGENT</span
+              ><span class="particle">로</span></span
+            >
+            <span class="title-line subject">바이브코딩하기</span>
+          </h1>
+          <footer aria-label="3장 중 1장">
+            <span>01</span><span class="track"></span
+            ><span class="count">03</span>
+          </footer>
+        </section>
+        <section class="slide concept" aria-labelledby="concept-title" inert>
+          <div class="lab-copy">
+            <p class="topic">바이브코딩에서 AI 에이전트란?</p>
+            <h2 id="concept-title" tabindex="-1">말로 만드는 은하</h2>
+            <p class="definition">
+              사람은 원하는 동작을 말합니다.<br />코딩 에이전트는 코드를
+              작성하고 실행해,<br />그 결과를 보며 다음 수정을 결정합니다.
+            </p>
+          </div>
+          <div class="requests" role="group" aria-labelledby="request-label">
+            <h3 id="request-label">수정 요청을 선택하세요</h3>
+            <button class="request" data-preset="0" aria-pressed="true">
+              <kbd>1</kbd>별들이 소용돌이치는 은하를 그려 줘.
+            </button>
+            <button class="request" data-preset="1" aria-pressed="false">
+              <kbd>2</kbd>별을 토성의 고리처럼 배열해 줘.
+            </button>
+            <button class="request" data-preset="2" aria-pressed="false">
+              <kbd>3</kbd>포인터를 따라 별들이 모이게 해 줘.
+            </button>
+          </div>
+          <div
+            class="galaxy-view"
+            tabindex="0"
+            role="group"
+            aria-label="은하 실행 화면. 세 번째 요청에서는 화면을 터치하거나 포인터를 움직이세요. 키보드는 W A S D로 조작합니다."
+          >
+            <canvas
+              id="galaxy"
+              width="1090"
+              height="825"
+              role="img"
+              aria-label="나선형 은하"
+            ></canvas>
+          </div>
+          <div class="lab-output">
+            <span class="file">galaxy.js</span><code id="lab-code"></code
+            ><button type="button" class="lab-toggle">일시정지</button>
+          </div>
+          <p class="lab-status" aria-live="polite" id="lab-status"></p>
+          <footer aria-label="3장 중 2장">
+            <span>02</span><span class="track"></span
+            ><span class="count">03</span
+            ><span class="mode">미리 구현한 요청 3종 · 오프라인 시연</span>
+          </footer>
+        </section>
+        <section
+          class="slide comparison"
+          aria-labelledby="comparison-title"
+          inert
+        >
+          <header class="cmp-head">
+            <h2 id="comparison-title" tabindex="-1">
+              Gemini Chat <i>vs</i> Work
+            </h2>
+            <p>
+              같은 자료로 정리 방법을 물을 수도, 결과 파일까지 맡길 수도
+              있습니다.
+            </p>
+          </header>
+          <div class="ballots">
+            <b>예시 자료 · 다음 연수 주제 투표</b>웹앱 · 게임 · 웹앱 · 시각화 ·
+            게임 · 웹앱
+          </div>
+          <div class="compare-grid">
+            <article class="cmp-panel chat">
+              <h3>Chat</h3>
+              <canvas
+                class="cmp-icon"
+                width="390"
+                height="192"
+                aria-hidden="true"
+              ></canvas>
+              <p class="desc">대화를 주고받으며 방향 잡기</p>
+              <blockquote>“이 투표 결과를 어떻게 정리하면 좋을까?”</blockquote>
+              <button id="chat-example" type="button">답변 보기</button>
+              <p class="result" id="chat-result" aria-live="polite">
+                설명이나 아이디어를 듣고, 질문을 덧붙여<br />원하는 답으로
+                다듬습니다.
+              </p>
+            </article>
+            <article class="cmp-panel work">
+              <h3>Work <small>Tasks</small></h3>
+              <canvas
+                class="cmp-icon"
+                width="390"
+                height="192"
+                aria-hidden="true"
+              ></canvas>
+              <p class="desc">목표를 맡기고 결과물 받기</p>
+              <blockquote>
+                “주제별로 표를 세고, 결과 파일을 만들어 줘.”
+              </blockquote>
+              <button id="work-example" type="button">집계 실행</button
+              ><a
+                class="csv-link"
+                id="csv-result"
+                download="연수-주제-투표.csv"
+                hidden
+                >CSV 저장</a
+              >
+              <div class="result" aria-live="polite">
+                <p id="work-status">자료 읽기 → 집계 → 검산 → 파일 만들기</p>
+                <div id="vote-tally" class="tally"></div>
+              </div>
+            </article>
+          </div>
+          <div class="cmp-notes">
+            <p>
+              <b>멀티턴</b> Chat도 앞선 답을 바탕으로 대화하고 도구를 씁니다.<br />Work에서는
+              실행 결과를 확인하며 다음 단계로 넘어갑니다.
+            </p>
+            <p>
+              <b>원격 컴퓨터</b> Gemini는 필요할 때 원격 컴퓨터에서 코드를<br />실행하고
+              파일을 처리하거나, 앱과 브라우저를 사용합니다.
+            </p>
+          </div>
+          <footer aria-label="3장 중 3장">
+            <span>03</span><span class="track"></span
+            ><span class="count">03</span
+            ><a
+              class="ref"
+              href="https://support.google.com/gemini/answer/17094507?hl=ko"
+              target="_blank"
+              rel="noopener"
+              >Google Gemini 작업 도움말</a
+            ><span class="ref">· 오프라인 예시</span>
+          </footer>
+        </section>
+      </div>
+    </main>
+    <button type="button" class="tool-access">발표 도구 열기 (T)</button>
+    <nav class="presenter-bar" aria-label="발표 도구" inert>
+      <button
+        type="button"
+        id="prev-page"
+        aria-label="이전 장"
+        title="이전 장 (←)"
+      >
+        ←</button
+      ><output id="page-number"></output
+      ><button
+        type="button"
+        id="next-page"
+        aria-label="다음 장"
+        title="다음 장 (→)"
+      >
+        →
+      </button>
+      <button type="button" id="full" title="전체 화면 전환 (F)">
+        전체 화면
+      </button>
+      <button type="button" id="zoom-out" title="축소 (-)" aria-label="축소">
+        −</button
+      ><button type="button" id="zoom-reset" title="원래 크기 (0)">100%</button
+      ><button type="button" id="zoom-in" title="확대 (+)" aria-label="확대">
+        +
+      </button>
+      <button
+        type="button"
+        id="pen"
+        aria-pressed="false"
+        title="빨간 펜 켜기/끄기 (P)"
+      >
+        빨간 펜
+      </button>
+      <button type="button" id="ink-undo" title="마지막 획 취소 (Ctrl+Z)">
+        획 취소</button
+      ><button type="button" id="ink-clear" title="이 장의 필기 지우기">
+        지우기
+      </button>
+      <button type="button" id="motion" aria-label="모션 일시정지">Ⅱ</button>
+    </nav>
+    <script type="module" src="./src/presenter.js"></script>
+  </body>
+</html>
