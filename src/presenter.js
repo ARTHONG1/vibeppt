@@ -13,10 +13,17 @@ let zoomIndex = 0,
   fitScale = 1;
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 function fit() {
-  fitScale =
-    Math.min(innerWidth / 1920, innerHeight / 1080) * zoomLevels[zoomIndex];
-  const w = 1920 * fitScale,
-    h = 1080 * fitScale;
+  const baseScale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  // Keep type and artwork proportional. Give landscape slides the extra
+  // layout space of the projector instead of leaving bars at the edges.
+  const landscape = innerWidth >= innerHeight;
+  const layoutWidth = landscape ? innerWidth / baseScale : 1920;
+  const layoutHeight = landscape ? innerHeight / baseScale : 1080;
+  stage.style.setProperty("--layout-width", layoutWidth + "px");
+  stage.style.setProperty("--layout-height", layoutHeight + "px");
+  fitScale = baseScale * zoomLevels[zoomIndex];
+  const w = layoutWidth * fitScale,
+    h = layoutHeight * fitScale;
   const maxX = Math.max(0, (w - innerWidth) / 2),
     maxY = Math.max(0, (h - innerHeight) / 2);
   offsetX = clamp(offsetX, -maxX, maxX);
@@ -44,16 +51,45 @@ addEventListener("resize", fit);
 const title = document.querySelector("h1");
 document.title = title.textContent.trim();
 const full = document.querySelector("#full");
+let exitingWithButton = false;
+async function enterScreen() {
+  setZoom(0);
+  await document.documentElement.requestFullscreen();
+  // In supporting fullscreen browsers, allow Ctrl+1 to reach the slide.
+  // Browsers without Keyboard Lock still have P and the toolbar button.
+  navigator.keyboard?.lock?.(["Digit1", "Numpad1"]).catch(() => {});
+}
+async function enlarge() {
+  if (!document.fullscreenElement && zoomIndex === 0) {
+    try {
+      await enterScreen();
+      return;
+    } catch {
+      /* Embedded browser: zoom locally. */
+    }
+  }
+  setZoom(zoomIndex + 1);
+}
 full.onclick = async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
+    if (document.fullscreenElement) {
+      exitingWithButton = true;
+      await document.exitFullscreen();
+    } else await enterScreen();
   } catch {
+    exitingWithButton = false;
     full.title = "브라우저 메뉴에서 전체 화면을 선택하세요.";
   }
 };
 document.addEventListener("fullscreenchange", () => {
   full.textContent = document.fullscreenElement ? "화면 복귀" : "전체 화면";
+  if (!document.fullscreenElement) {
+    navigator.keyboard?.unlock?.();
+    // A browser may consume Escape itself while leaving fullscreen.
+    if (!exitingWithButton) dismissInk();
+    exitingWithButton = false;
+    setZoom(0);
+  }
   fit();
 });
 const pages = [...document.querySelectorAll(".deck-stage > section")];
@@ -114,7 +150,7 @@ function goPage(index) {
 $tool("prev-page").onclick = () => goPage(pageIndex() - 1);
 $tool("next-page").onclick = () => goPage(pageIndex() + 1);
 $tool("zoom-out").onclick = () => setZoom(zoomIndex - 1);
-$tool("zoom-in").onclick = () => setZoom(zoomIndex + 1);
+$tool("zoom-in").onclick = enlarge;
 $tool("zoom-reset").onclick = () => setZoom(0);
 function hideTools() {
   clearTimeout(hideTimer);
@@ -161,6 +197,44 @@ function setPen(on) {
   updateTools();
 }
 $tool("pen").onclick = () => setPen(!penOn);
+function dismissInk() {
+  endStroke();
+  for (const ink of notePages) {
+    if (!ink.strokes.length) continue;
+    ink.strokes.length = 0;
+    ink.context.clearRect(0, 0, ink.canvas.width, ink.canvas.height);
+  }
+  setPen(false);
+  setZoom(0);
+  hideTools();
+}
+window.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") {
+      dismissInk();
+      return;
+    }
+    if (
+      event.ctrlKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.key === "1" || event.code === "Digit1" || event.code === "Numpad1")
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) {
+        if (document.activeElement instanceof HTMLElement)
+          document.activeElement.blur();
+        setPen(!penOn);
+        hideTools();
+      }
+    }
+  },
+  true,
+);
 function inkPoint(e, canvas) {
   const r = canvas.getBoundingClientRect();
   return {
@@ -290,14 +364,9 @@ document.addEventListener("keydown", (e) => {
     if (bar.classList.contains("open")) hideTools();
     else showTools(true);
   }
-  if (key === "escape") {
-    setPen(false);
-    setZoom(0);
-    hideTools();
-  }
   if (key === "+" || key === "=") {
     e.preventDefault();
-    setZoom(zoomIndex + 1);
+    enlarge();
   }
   if (key === "-") {
     e.preventDefault();
