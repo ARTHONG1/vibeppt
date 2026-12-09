@@ -1,8 +1,7 @@
-import "./workshop.js";
+import "./lesson-view.js";
 import { TAU } from "./environment.js";
 import { renderCover, refreshCover } from "./cover.js";
 import { setGalaxyVisible } from "./galaxy.js";
-import "./comparison.js";
 const stage = document.querySelector(".deck-stage"),
   slide = document.querySelector(".slide");
 const $tool = (id) => document.getElementById(id);
@@ -138,6 +137,7 @@ function updateTools() {
   $tool("prev-page").disabled = i === 0;
   $tool("next-page").disabled = i === pages.length - 1;
   $tool("motion").hidden = i !== 0;
+  $tool("show-original").hidden = i < 2;
   $tool("pen").setAttribute("aria-pressed", String(penOn));
   for (const id of ["ink-undo", "ink-clear"]) {
     $tool(id).hidden = !penOn;
